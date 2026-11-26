@@ -39,9 +39,6 @@ Route::post('/nodes/{facultyId}/data', [SensorDataController::class, 'storeByNod
 
 // ── READ endpoints ────────────────────────────────────────────────────────
 
-// Trigger bersihkan Sekolah Pascasarjana & pindahkan Prototype ke ID 13
-Route::get('/nodes/clean-and-reassign', [SensorDataController::class, 'cleanAndReassignNodes']);
-
 // Semua fakultas sekaligus (untuk public dashboard auto-refresh)
 Route::get('/sensor-readings/latest', [SensorDataController::class, 'latest']);
 
