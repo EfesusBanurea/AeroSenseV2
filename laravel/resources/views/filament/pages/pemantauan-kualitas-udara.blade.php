@@ -7,10 +7,13 @@
         $latestReading = $faculty_id
             ? \App\Models\SensorReading::where('faculty_id', $faculty_id)->latest('recorded_at')->first()
             : null;
-        $suhuVal       = $latestReading ? number_format($latestReading->temperature, 1) : '—';
-        $kelembapanVal = $latestReading ? number_format($latestReading->humidity, 1)    : '—';
-        $co2Val        = $latestReading ? number_format($latestReading->co2, 1)         : '—';
-        $lastUpdated   = $latestReading ? $latestReading->recorded_at->diffForHumans()  : 'Belum ada data';
+        $suhuVal          = $latestReading ? number_format($latestReading->temperature, 1, ',', '.') : '—';
+        $kelembapanVal    = $latestReading ? number_format($latestReading->humidity, 1, ',', '.')    : '—';
+        $co2Val           = $latestReading ? number_format($latestReading->co2, 1, ',', '.')         : '—';
+        $suhuStatus       = $latestReading?->temperature_status;
+        $kelembapanStatus = $latestReading?->humidity_status;
+        $co2Status        = $latestReading?->co2_status;
+        $lastUpdated      = $latestReading ? $latestReading->recorded_at->diffForHumans()  : 'Belum ada data';
     @endphp
 
     {{-- Filter Section + Live Badge --}}
@@ -80,7 +83,14 @@
                 <div style="display:flex; align-items:center; gap:0.4rem; color:#6b7280; font-size:0.82rem; margin-bottom:0.4rem;">
                     <x-heroicon-m-fire style="width:15px;height:15px;color:#f97316;flex-shrink:0;" /> Suhu (°C)
                 </div>
-                <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $suhuVal }}</div>
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                    <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $suhuVal }}</div>
+                    @if($suhuStatus)
+                        <span style="background:{{ $suhuStatus === 'Baik' ? '#16a34a' : '#d97706' }}; color:#ffffff; font-size:0.75rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:9999px; line-height:1.3;">
+                            {{ $suhuStatus }}
+                        </span>
+                    @endif
+                </div>
             </div>
         </x-filament::section>
         @endif
@@ -90,7 +100,14 @@
                 <div style="display:flex; align-items:center; gap:0.4rem; color:#6b7280; font-size:0.82rem; margin-bottom:0.4rem;">
                     <x-heroicon-m-cloud style="width:15px;height:15px;color:#3b82f6;flex-shrink:0;" /> Kelembapan (%)
                 </div>
-                <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $kelembapanVal }}</div>
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                    <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $kelembapanVal }}</div>
+                    @if($kelembapanStatus)
+                        <span style="background:{{ $kelembapanStatus === 'Baik' ? '#16a34a' : '#d97706' }}; color:#ffffff; font-size:0.75rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:9999px; line-height:1.3;">
+                            {{ $kelembapanStatus }}
+                        </span>
+                    @endif
+                </div>
             </div>
         </x-filament::section>
         @endif
@@ -100,7 +117,14 @@
                 <div style="display:flex; align-items:center; gap:0.4rem; color:#6b7280; font-size:0.82rem; margin-bottom:0.4rem;">
                     <x-heroicon-m-sparkles style="width:15px;height:15px;color:#22c55e;flex-shrink:0;" /> CO₂ (ppm)
                 </div>
-                <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $co2Val }}</div>
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                    <div style="font-size:2.2rem; font-weight:700; line-height:1.1;">{{ $co2Val }}</div>
+                    @if($co2Status)
+                        <span style="background:{{ $co2Status === 'Baik' ? '#16a34a' : '#d97706' }}; color:#ffffff; font-size:0.75rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:9999px; line-height:1.3;">
+                            {{ $co2Status }}
+                        </span>
+                    @endif
+                </div>
             </div>
         </x-filament::section>
         @endif

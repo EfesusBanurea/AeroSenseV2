@@ -52,12 +52,12 @@ class SensorDataController extends Controller
             // Determine air quality status from CO2 level
             $status = $this->calculateAirQuality((float)$co2, (float)$temp, (float)$hum);
 
-            // ── Throttle: Node 13 (Prototype) = 1 menit, Node 1–12 = 1 jam ──
+            // ── Throttle: Node 13 (Prototype) = 5 menit (300 dtk), Node 1–12 = 1 jam (3600 dtk) ──
             $throttleSeconds = $this->getThrottleSeconds($facultyId);
             $lastReading = SensorReading::where('faculty_id', $facultyId)->latest('recorded_at')->first();
             $diffSeconds = $lastReading ? abs(now()->diffInSeconds($lastReading->recorded_at)) : ($throttleSeconds + 1);
             if ($lastReading && $diffSeconds < $throttleSeconds) {
-                $label = $throttleSeconds === 60 ? '1 minute' : '1 hour';
+                $label = $throttleSeconds === 300 ? '5 minute' : '1 hour';
                 return response()->json([
                     'success'    => true,
                     'message'    => "Data skipped ({$label} throttling active)",
@@ -182,13 +182,13 @@ class SensorDataController extends Controller
 
             $status = $this->calculateAirQuality((float) $co2, (float) $temp, (float) $hum);
 
-            // Throttle: Node 13 (Prototype) = 1 menit (60 dtk), Node 1–12 = 1 jam (3600 dtk)
+            // Throttle: Node 13 (Prototype) = 5 menit (300 dtk), Node 1–12 = 1 jam (3600 dtk)
             $throttleSeconds = $this->getThrottleSeconds($facultyId);
             $lastReading = SensorReading::where('faculty_id', $facultyId)->latest('recorded_at')->first();
             $diffSeconds = $lastReading ? abs(now()->diffInSeconds($lastReading->recorded_at)) : ($throttleSeconds + 1);
             if ($lastReading && $diffSeconds < $throttleSeconds) {
                 $remaining = $throttleSeconds - $diffSeconds;
-                $sisaText = $throttleSeconds === 60
+                $sisaText = $remaining < 60
                     ? ((int) ceil($remaining)) . ' detik'
                     : ((int) ceil($remaining / 60)) . ' menit';
                 return response()->json([
@@ -312,9 +312,9 @@ class SensorDataController extends Controller
 
     private function getThrottleSeconds(int $facultyId): int
     {
-        // Node 13 (Prototype / Test) = 60 detik (1 menit)
+        // Node 13 (Prototype / Test) = 300 detik (5 menit)
         // Node 1–12 (Fakultas)       = 3600 detik (1 jam)
-        return $facultyId === 13 ? 60 : 3600;
+        return $facultyId === 13 ? 300 : 3600;
     }
 
     private function calculateAirQuality(float $co2, float $temp, float $hum): string

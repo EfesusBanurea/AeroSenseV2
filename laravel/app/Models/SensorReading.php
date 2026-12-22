@@ -66,25 +66,76 @@ class SensorReading extends Model
     // ── Classification Helper (Permenkes RI No. 2 Tahun 2023) ──
 
     /**
-     * Rule-Based Classification mengacu pada SBMKL udara dalam ruang
+     * Rule-Based Classification per parameter mengacu pada SBMKL udara dalam ruang
      * berdasarkan Permenkes RI No. 2 Tahun 2023:
-     *   - Estimasi CO₂ relatif : ≤ 1.000 ppm (memenuhi)
-     *   - Suhu udara           : 18 – 30 °C (memenuhi)
-     *   - Kelembapan relatif   : 40 – 60 %RH (memenuhi)
-     *
-     * Hasil klasifikasi:
-     *   - Baik    : seluruh parameter memenuhi standar
-     *   - Waspada : minimal satu parameter tidak memenuhi standar
+     *   - Estimasi CO₂ relatif : ≤ 1.000 ppm → Baik, > 1.000 ppm → Waspada
+     *   - Suhu udara           : 18 – 30 °C  → Baik, selain itu  → Waspada
+     *   - Kelembapan relatif   : 40 – 60 %RH → Baik, selain itu  → Waspada
+     */
+    public static function classifyCo2(float $co2): string
+    {
+        $t = config('aerosense.thresholds');
+        return $co2 <= ($t['co2_max'] ?? 1000) ? 'Baik' : 'Waspada';
+    }
+
+    public static function classifyTemperature(float $temperature): string
+    {
+        $t = config('aerosense.thresholds');
+        return ($temperature >= ($t['temp_min'] ?? 18) && $temperature <= ($t['temp_max'] ?? 30))
+            ? 'Baik'
+            : 'Waspada';
+    }
+
+    public static function classifyHumidity(float $humidity): string
+    {
+        $t = config('aerosense.thresholds');
+        return ($humidity >= ($t['hum_min'] ?? 40) && $humidity <= ($t['hum_max'] ?? 60))
+            ? 'Baik'
+            : 'Waspada';
+    }
+
+    /**
+     * Evaluasi gabungan untuk kolom DB / kompatibilitas API:
+     *   - Baik    : seluruh parameter berstatus Baik
+     *   - Waspada : minimal satu parameter berstatus Waspada
      */
     public static function classifyStatus(float $co2, float $temperature, float $humidity): string
     {
-        $t = config('aerosense.thresholds');
+        return (
+            self::classifyCo2($co2) === 'Baik' &&
+            self::classifyTemperature($temperature) === 'Baik' &&
+            self::classifyHumidity($humidity) === 'Baik'
+        ) ? 'Baik' : 'Waspada';
+    }
 
-        $co2Ok  = $co2 <= ($t['co2_max'] ?? 1000);
-        $tempOk = $temperature >= ($t['temp_min'] ?? 18) && $temperature <= ($t['temp_max'] ?? 30);
-        $humOk  = $humidity >= ($t['hum_min'] ?? 40) && $humidity <= ($t['hum_max'] ?? 60);
+    public function getCo2StatusAttribute(): string
+    {
+        return self::classifyCo2((float) $this->co2);
+    }
 
-        return ($co2Ok && $tempOk && $humOk) ? 'Baik' : 'Waspada';
+    public function getTemperatureStatusAttribute(): string
+    {
+        return self::classifyTemperature((float) $this->temperature);
+    }
+
+    public function getHumidityStatusAttribute(): string
+    {
+        return self::classifyHumidity((float) $this->humidity);
+    }
+
+    public function getCo2StatusClassAttribute(): string
+    {
+        return strtolower($this->co2_status);
+    }
+
+    public function getTemperatureStatusClassAttribute(): string
+    {
+        return strtolower($this->temperature_status);
+    }
+
+    public function getHumidityStatusClassAttribute(): string
+    {
+        return strtolower($this->humidity_status);
     }
 
     /**

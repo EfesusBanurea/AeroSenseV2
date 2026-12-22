@@ -39,29 +39,48 @@ class SensorReadingsTable
 
                 TextColumn::make('temperature')
                     ->label('Suhu (°C)')
-                    ->numeric(decimalPlaces: 1)
                     ->sortable()
-                    ->color('warning'),
+                    ->formatStateUsing(function ($state, $record): string {
+                        $status = $record->temperature_status;
+                        $bg     = $status === 'Baik' ? '#16a34a' : '#d97706';
+                        $val    = number_format((float) $state, 1, ',', '.') . ' °C';
+
+                        return '<span style="display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap;">'
+                            . '<span style="color:#f59e0b;font-weight:500;">' . $val . '</span>'
+                            . '<span style="background:' . $bg . ';color:#ffffff;font-size:0.7rem;font-weight:600;padding:0.12rem 0.5rem;border-radius:9999px;line-height:1.3;">' . $status . '</span>'
+                            . '</span>';
+                    })
+                    ->html(),
 
                 TextColumn::make('humidity')
                     ->label('Kelembaban (%)')
-                    ->numeric(decimalPlaces: 1)
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(function ($state, $record): string {
+                        $status = $record->humidity_status;
+                        $bg     = $status === 'Baik' ? '#16a34a' : '#d97706';
+                        $val    = number_format((float) $state, 1, ',', '.') . '%';
+
+                        return '<span style="display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap;">'
+                            . '<span style="font-weight:500;">' . $val . '</span>'
+                            . '<span style="background:' . $bg . ';color:#ffffff;font-size:0.7rem;font-weight:600;padding:0.12rem 0.5rem;border-radius:9999px;line-height:1.3;">' . $status . '</span>'
+                            . '</span>';
+                    })
+                    ->html(),
 
                 TextColumn::make('co2')
                     ->label('CO₂ (ppm)')
-                    ->numeric(decimalPlaces: 1)
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(function ($state, $record): string {
+                        $status = $record->co2_status;
+                        $bg     = $status === 'Baik' ? '#16a34a' : '#d97706';
+                        $val    = number_format((float) $state, 1, ',', '.') . ' ppm';
 
-                TextColumn::make('air_quality_status')
-                    ->label('Status')
-                    ->state(fn ($record) => $record->computed_status)
-                    ->badge()
-                    ->color(fn ($state) => match ($state) {
-                        'Baik'    => 'success',
-                        'Waspada' => 'warning',
-                        default   => 'gray',
-                    }),
+                        return '<span style="display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap;">'
+                            . '<span style="font-weight:500;">' . $val . '</span>'
+                            . '<span style="background:' . $bg . ';color:#ffffff;font-size:0.7rem;font-weight:600;padding:0.12rem 0.5rem;border-radius:9999px;line-height:1.3;">' . $status . '</span>'
+                            . '</span>';
+                    })
+                    ->html(),
             ])
             ->defaultSort('recorded_at', 'desc')
             ->filters([

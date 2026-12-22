@@ -58,13 +58,17 @@
         {{-- Serialize all readings for JS --}}
         @php
             $readingsJson = $sensorReadings->map(fn($r) => [
-                'faculty_id'  => $r->faculty_id,
-                'name'        => $r->faculty->name ?? '—',
-                'co2'         => round($r->co2, 1),
-                'temperature' => round($r->temperature, 1),
-                'humidity'    => round($r->humidity, 1),
-                'status'      => $r->computed_status,
-                'status_class'=> $r->status_class,
+                'faculty_id'        => $r->faculty_id,
+                'name'              => $r->faculty->name ?? '—',
+                'co2'               => round($r->co2, 1),
+                'co2_status'        => $r->co2_status,
+                'co2_status_class'  => $r->co2_status_class,
+                'temperature'       => round($r->temperature, 1),
+                'temp_status'       => $r->temperature_status,
+                'temp_status_class' => $r->temperature_status_class,
+                'humidity'          => round($r->humidity, 1),
+                'hum_status'        => $r->humidity_status,
+                'hum_status_class'  => $r->humidity_status_class,
             ])->values();
         @endphp
 
@@ -119,11 +123,28 @@
             function makeCard(r) {
                 return `<div class="faculty-card" id="faculty-card-${r.faculty_id}">
                     <div class="faculty-card__name">${r.name}</div>
-                    <div class="faculty-card__status ${r.status_class}">${r.status}</div>
                     <div class="faculty-card__metrics">
-                        <div class="metric-item"><span>💨 CO₂</span><strong>${r.co2} ppm</strong></div>
-                        <div class="metric-item"><span>🌡 Suhu</span><strong>${r.temperature}°C</strong></div>
-                        <div class="metric-item"><span>💧 Kelembapan</span><strong>${r.humidity}%</strong></div>
+                        <div class="metric-item">
+                            <span class="metric-item__label">💨 CO₂</span>
+                            <span class="metric-item__right">
+                                <strong>${r.co2} ppm</strong>
+                                <span class="metric-badge ${r.co2_status_class}">${r.co2_status}</span>
+                            </span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-item__label">🌡 Suhu</span>
+                            <span class="metric-item__right">
+                                <strong>${r.temperature}°C</strong>
+                                <span class="metric-badge ${r.temp_status_class}">${r.temp_status}</span>
+                            </span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-item__label">💧 Kelembapan</span>
+                            <span class="metric-item__right">
+                                <strong>${r.humidity}%</strong>
+                                <span class="metric-badge ${r.hum_status_class}">${r.hum_status}</span>
+                            </span>
+                        </div>
                     </div>
                 </div>`;
             }
