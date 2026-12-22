@@ -17,20 +17,37 @@
     @endphp
 
     {{-- Filter Section + Live Badge --}}
+    <style>
+        .aero-live { display:flex; justify-content:flex-end; margin-bottom:0.6rem; }
+        .aero-live__text { display:flex; align-items:center; flex-wrap:wrap; gap:0.4rem; font-size:0.76rem; color:#6b7280; }
+        .aero-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:1rem; }
+        .aero-filters__field { flex:1.5 1 200px; min-width:0; }
+        .aero-filters__params { flex:0 1 auto; min-width:0; }
+        .aero-param-btns { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; }
+        .aero-label { display:block; font-size:0.8rem; font-weight:500; margin-bottom:0.3rem; color:#6b7280; }
+        .aero-stats { display:grid; gap:1rem; grid-template-columns:repeat(var(--aero-cols, 3), minmax(0, 1fr)); }
+        .aero-stats > * { min-width:0; }
+        @media (max-width: 640px) {
+            .aero-live { justify-content:flex-start; }
+            .aero-filters__field, .aero-filters__params { flex:1 1 100%; }
+            .aero-stats { grid-template-columns:1fr; }
+        }
+        @keyframes aeroPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    </style>
     <x-filament::section>
         {{-- Live badge top-right --}}
-        <div style="display:flex; justify-content:flex-end; margin-bottom:0.6rem;">
-            <div style="display:flex; align-items:center; gap:0.4rem; font-size:0.76rem; color:#6b7280;">
+        <div class="aero-live">
+            <div class="aero-live__text">
                 <span style="width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block; animation:aeroPulse 1.5s infinite;"></span>
                 Pembaruan otomatis &bull; Terakhir: <strong>{{ $lastUpdated }}</strong>
             </div>
         </div>
 
-        {{-- Filters in ONE ROW --}}
-        <div style="display:flex; flex-direction:row; align-items:flex-end; gap:1rem; flex-wrap:nowrap;">
+        {{-- Filters: satu baris di desktop, bertumpuk rapi di seluler --}}
+        <div class="aero-filters">
 
-            <div style="flex:1.5; min-width:0;">
-                <label style="display:block; font-size:0.8rem; font-weight:500; margin-bottom:0.3rem; color:#6b7280;">Fakultas</label>
+            <div class="aero-filters__field">
+                <label class="aero-label">Fakultas</label>
                 <x-filament::input.wrapper>
                     <x-filament::input.select wire:model.live="faculty_id">
                         @foreach($this->getFacultyOptions() as $id => $name)
@@ -40,8 +57,8 @@
                 </x-filament::input.wrapper>
             </div>
 
-            <div style="flex:1.5; min-width:0;">
-                <label style="display:block; font-size:0.8rem; font-weight:500; margin-bottom:0.3rem; color:#6b7280;">Rentang Waktu (5 jam)</label>
+            <div class="aero-filters__field">
+                <label class="aero-label">Rentang Waktu (5 jam)</label>
                 <x-filament::input.wrapper>
                     <x-filament::input.select wire:model.live="time_range">
                         @foreach($this->getTimeRangeOptions() as $value => $label)
@@ -51,9 +68,9 @@
                 </x-filament::input.wrapper>
             </div>
 
-            <div style="flex-shrink:0;">
-                <label style="display:block; font-size:0.8rem; font-weight:500; margin-bottom:0.3rem; color:#6b7280;">Parameter</label>
-                <div style="display:flex; gap:0.5rem; align-items:center;">
+            <div class="aero-filters__params">
+                <label class="aero-label">Parameter</label>
+                <div class="aero-param-btns">
                     <button type="button" wire:click="toggleParameter('suhu')" wire:loading.attr="disabled"
                         style="display:inline-flex; align-items:center; gap:0.35rem; border-radius:9999px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.15s; white-space:nowrap; border:none; outline:none;
                         {{ in_array('suhu', $parameters) ? 'background:#f97316; color:#fff;' : 'background:transparent; color:#f97316; outline:1.5px solid #f97316;' }}">
@@ -76,7 +93,7 @@
 
     {{-- Stats Cards (reactive — pulled fresh on every poll) --}}
     @if(count($parameters) > 0)
-    <div style="display:grid; grid-template-columns:repeat({{ count($parameters) }},1fr); gap:1rem;">
+    <div class="aero-stats" style="--aero-cols:{{ count($parameters) }};">
         @if(in_array('suhu', $parameters))
         <x-filament::section>
             <div style="border-left:4px solid #f97316; padding-left:0.75rem;">

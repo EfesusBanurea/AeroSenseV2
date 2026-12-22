@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Faculty extends Model
 {
+    /**
+     * ID node prototipe (uji coba). Node ini tetap tampil di sistem,
+     * tetapi tidak dihitung sebagai fakultas kampus (12 fakultas).
+     */
+    public const PROTOTYPE_ID = 13;
+
     protected $fillable = [
         'name',
         'code',
@@ -44,6 +50,12 @@ class Faculty extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /** Hanya 12 fakultas kampus (node prototipe tidak dihitung). */
+    public function scopeCampus($query)
+    {
+        return $query->where('id', '!=', self::PROTOTYPE_ID);
     }
 
     // ── Accessors ──────────────────────────────────────────────

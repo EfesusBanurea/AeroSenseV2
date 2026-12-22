@@ -1,10 +1,30 @@
 <x-filament-panels::page>
 
     {{-- ── Filter Bar ─────────────────────────────────────────── --}}
+    <style>
+        .aero-filterbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:1rem 1.5rem; }
+        .aero-filterbar__field { flex:2 1 220px; min-width:0; }
+        .aero-filterbar__badges { display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; padding-bottom:0.2rem; }
+        .aero-filterbar__action { margin-left:auto; padding-bottom:0.2rem; }
+        .aero-grid-4 { display:grid; gap:1rem; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+        .aero-grid-2 { display:grid; gap:1rem; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        .aero-grid-4 > *, .aero-grid-2 > * { min-width:0; }
+        .aero-chart-co2 { position:relative; height:300px; }
+        @media (max-width: 1024px) {
+            .aero-grid-4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .aero-filterbar__field { flex:1 1 100%; }
+            .aero-filterbar__action { margin-left:0; width:100%; }
+            .aero-filterbar__action a { width:100%; justify-content:center; }
+            .aero-grid-4, .aero-grid-2 { grid-template-columns:1fr; }
+            .aero-chart-co2 { height:260px; }
+        }
+    </style>
     <x-filament::section>
-        <div style="display:flex; flex-direction:row; align-items:flex-end; gap:1.5rem; flex-wrap:wrap;">
+        <div class="aero-filterbar">
 
-            <div style="flex:2; min-width:180px;">
+            <div class="aero-filterbar__field">
                 <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.35rem; color:#6b7280;">
                     🏫 Pilih Fakultas
                 </label>
@@ -17,7 +37,7 @@
                 </x-filament::input.wrapper>
             </div>
 
-            <div style="display:flex; align-items:center; gap:0.6rem; padding-bottom:0.2rem;">
+            <div class="aero-filterbar__badges">
                 <span style="display:inline-flex; align-items:center; gap:0.4rem;
                              background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d;
                              border-radius:9999px; padding:0.3rem 0.85rem; font-size:0.78rem; font-weight:600;">
@@ -30,7 +50,7 @@
                 </span>
             </div>
 
-            <div style="margin-left:auto; padding-bottom:0.2rem;">
+            <div class="aero-filterbar__action">
                 <a href="{{ route('admin.prediksi.pdf', ['faculty_id' => $faculty_id]) }}"
                    target="_blank"
                    style="display:inline-flex; align-items:center; gap:0.5rem;
@@ -54,7 +74,7 @@
         $data  = $this->getPredictionData();
         $avgConf = count($data['confidence']) ? round(array_sum($data['confidence']) / count($data['confidence']), 1) : 0;
     @endphp
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;">
+    <div class="aero-grid-4">
         <x-filament::section>
             <div style="border-left:4px solid #22c55e; padding-left:0.75rem;">
                 <div style="font-size:0.75rem; color:#6b7280; margin-bottom:0.3rem;">🌿 CO₂ Prediksi (Hari ini)</div>
@@ -111,13 +131,13 @@
                 </div>
             </div>
         </div>
-        <div wire:ignore style="position:relative; height:300px;">
+        <div wire:ignore class="aero-chart-co2">
             <canvas id="prediksiCo2Chart"></canvas>
         </div>
     </x-filament::section>
 
     {{-- ── Suhu & Kelembapan Charts ─────────────────────────────── --}}
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+    <div class="aero-grid-2">
         <x-filament::section>
             <div style="font-weight:600; font-size:0.88rem; margin-bottom:0.5rem;">🌡️ Proyeksi Suhu (°C)</div>
             <div wire:ignore style="position:relative; height:200px;">

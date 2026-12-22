@@ -14,8 +14,12 @@ class DashboardStatsOverview extends BaseWidget
 
     protected function getStats(): array
     {
-        $totalFaculties  = Faculty::where('is_active', true)->count();
-        $connectedCount  = SensorReading::distinct('faculty_id')->count('faculty_id');
+        // Hanya 12 fakultas kampus — node prototipe (ID 13) tidak dihitung
+        $campusIds       = Faculty::active()->campus()->pluck('id');
+        $totalFaculties  = $campusIds->count();
+        $connectedCount  = SensorReading::whereIn('faculty_id', $campusIds)
+            ->distinct('faculty_id')
+            ->count('faculty_id');
 
         return [
             Stat::make('Sensor Aktif', "{$connectedCount}/{$totalFaculties}")

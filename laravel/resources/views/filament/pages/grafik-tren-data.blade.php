@@ -44,7 +44,7 @@
 
     {{-- ── Latest Stats Cards ───────────────────────────────────── --}}
     @php $stats = $this->getLatestStats(); @endphp
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;">
+    <div class="aero-trend-stats">
 
         {{-- Suhu --}}
         <x-filament::section>
@@ -119,7 +119,7 @@
             </div>
         </div>
         {{-- wire:ignore prevents Livewire from morphing the canvas (would destroy chart) --}}
-        <div wire:ignore style="padding:0.25rem 0 0.5rem; position:relative; height:380px;">
+        <div wire:ignore class="aero-trend-chart">
             <canvas id="trendChart"></canvas>
         </div>
     </x-filament::section>
@@ -276,6 +276,16 @@
         @keyframes aeroPulse {
             0%, 100% { opacity: 1; }
             50%       { opacity: 0.2; }
+        }
+        .aero-trend-stats { display:grid; gap:1rem; grid-template-columns:repeat(4, minmax(0, 1fr)); }
+        .aero-trend-stats > * { min-width:0; }
+        .aero-trend-chart { padding:0.25rem 0 0.5rem; position:relative; height:380px; }
+        @media (max-width: 1024px) {
+            .aero-trend-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .aero-trend-stats { grid-template-columns:1fr; }
+            .aero-trend-chart { height:300px; }
         }
     </style>
 

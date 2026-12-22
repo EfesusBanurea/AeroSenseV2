@@ -55,21 +55,24 @@
 
         @if($sensorReadings->isNotEmpty())
 
-        {{-- Serialize all readings for JS --}}
+        {{-- Serialize all active nodes (including Node 13 Prototype) for JS --}}
         @php
-            $readingsJson = $sensorReadings->map(fn($r) => [
-                'faculty_id'        => $r->faculty_id,
-                'name'              => $r->faculty->name ?? '—',
-                'co2'               => round($r->co2, 1),
-                'co2_status'        => $r->co2_status,
-                'co2_status_class'  => $r->co2_status_class,
-                'temperature'       => round($r->temperature, 1),
-                'temp_status'       => $r->temperature_status,
-                'temp_status_class' => $r->temperature_status_class,
-                'humidity'          => round($r->humidity, 1),
-                'hum_status'        => $r->humidity_status,
-                'hum_status_class'  => $r->humidity_status_class,
-            ])->values();
+            $readingsJson = ($facultyCards ?? collect())->isNotEmpty()
+                ? $facultyCards
+                : $sensorReadings->map(fn($r) => [
+                    'faculty_id'        => $r->faculty_id,
+                    'name'              => $r->faculty->name ?? '—',
+                    'has_data'          => true,
+                    'co2'               => round($r->co2, 1),
+                    'co2_status'        => $r->co2_status,
+                    'co2_status_class'  => $r->co2_status_class,
+                    'temperature'       => round($r->temperature, 1),
+                    'temp_status'       => $r->temperature_status,
+                    'temp_status_class' => $r->temperature_status_class,
+                    'humidity'          => round($r->humidity, 1),
+                    'hum_status'        => $r->humidity_status,
+                    'hum_status_class'  => $r->humidity_status_class,
+                ])->values();
         @endphp
 
         <div class="realtime-grid" id="realtime-grid">
@@ -121,29 +124,24 @@
             const totalPages = Math.ceil(readings.length / PER_PAGE);
 
             function makeCard(r) {
+                const co2Val  = r.has_data ? `<strong>${r.co2} ppm</strong><span class="metric-badge ${r.co2_status_class}">${r.co2_status}</span>` : `<strong>—</strong><span class="metric-badge empty">Belum ada data</span>`;
+                const tempVal = r.has_data ? `<strong>${r.temperature}°C</strong><span class="metric-badge ${r.temp_status_class}">${r.temp_status}</span>` : `<strong>—</strong>`;
+                const humVal  = r.has_data ? `<strong>${r.humidity}%</strong><span class="metric-badge ${r.hum_status_class}">${r.hum_status}</span>` : `<strong>—</strong>`;
+
                 return `<div class="faculty-card" id="faculty-card-${r.faculty_id}">
                     <div class="faculty-card__name">${r.name}</div>
                     <div class="faculty-card__metrics">
                         <div class="metric-item">
                             <span class="metric-item__label">💨 CO₂</span>
-                            <span class="metric-item__right">
-                                <strong>${r.co2} ppm</strong>
-                                <span class="metric-badge ${r.co2_status_class}">${r.co2_status}</span>
-                            </span>
+                            <span class="metric-item__right">${co2Val}</span>
                         </div>
                         <div class="metric-item">
                             <span class="metric-item__label">🌡 Suhu</span>
-                            <span class="metric-item__right">
-                                <strong>${r.temperature}°C</strong>
-                                <span class="metric-badge ${r.temp_status_class}">${r.temp_status}</span>
-                            </span>
+                            <span class="metric-item__right">${tempVal}</span>
                         </div>
                         <div class="metric-item">
                             <span class="metric-item__label">💧 Kelembapan</span>
-                            <span class="metric-item__right">
-                                <strong>${r.humidity}%</strong>
-                                <span class="metric-badge ${r.hum_status_class}">${r.hum_status}</span>
-                            </span>
+                            <span class="metric-item__right">${humVal}</span>
                         </div>
                     </div>
                 </div>`;
@@ -214,27 +212,24 @@
         @endphp
 
         <div class="chart-container" id="chart-container">
-            <div class="chart-header" style="display:flex; align-items:center; gap:0.75rem;">
+            <div class="chart-header">
                 <div class="chart-title-group">
                     <span class="chart-icon">📊</span>
                     <div class="chart-title-text">
-                        <strong>Grafik tren </strong>
+                        <strong>Grafik tren</strong>
                         <span>Data sensor {{ $selectedFaculty?->name ?? 'Semua Fakultas' }}</span>
                     </div>
                 </div>
 
                 {{-- ── Faculty Selector (right side) ──────────────── --}}
                 <form method="GET" action="{{ url()->current() }}#trend-section" id="faculty-filter-form"
-                      style="display:flex; align-items:center; gap:0.5rem; margin-left:auto;">
-                    <label for="faculty_id_chart"
-                           style="font-size:0.78rem; color:#9ca3af; white-space:nowrap;">
+                      class="chart-filter">
+                    <label for="faculty_id_chart" class="chart-filter__label">
                         Pilih Fakultas:
                     </label>
                     <select id="faculty_id_chart" name="faculty_id"
-                            onchange="this.form.submit()"
-                            style="background:#1e293b; color:#e2e8f0; border:1px solid #334155;
-                                   border-radius:0.4rem; padding:0.35rem 0.65rem; font-size:0.82rem;
-                                   cursor:pointer; outline:none;">
+                            class="chart-filter__select"
+                            onchange="this.form.submit()">
                         @foreach($allFaculties as $faculty)
                             <option value="{{ $faculty->id }}"
                                     @selected($faculty->id == $selectedFacultyId)>
@@ -261,12 +256,15 @@
         @endphp
 
         @if($chartReadings->isNotEmpty())
-            {{-- Live Chart.js chart --}}
-            <canvas id="dashboardTrendChart" style="width:100%; max-height:280px; padding:0 1rem 0.5rem;"></canvas>
+            {{-- Live Chart.js chart (wrapper menentukan tinggi agar responsif di seluler) --}}
+            <div class="chart-canvas-wrap">
+                <canvas id="dashboardTrendChart" aria-label="Grafik tren suhu, kelembapan, dan CO₂"></canvas>
+            </div>
 
             {{-- Chart.js from local npm bundle via app.js — no CDN --}}
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
+                    const isMobile = window.matchMedia('(max-width: 640px)').matches;
                     new Chart(document.getElementById('dashboardTrendChart'), {
                         type: 'line',
                         data: {
@@ -280,6 +278,7 @@
                                     tension: 0.4,
                                     fill: true,
                                     pointRadius: 2,
+                                    yAxisID: 'y',
                                 },
                                 {
                                     label: 'Kelembapan (%)',
@@ -289,6 +288,7 @@
                                     tension: 0.4,
                                     fill: true,
                                     pointRadius: 2,
+                                    yAxisID: 'y',
                                 },
                                 {
                                     label: 'CO₂ (ppm)',
@@ -298,27 +298,44 @@
                                     tension: 0.4,
                                     fill: true,
                                     pointRadius: 2,
+                                    yAxisID: 'yCo2',
                                 },
                             ],
                         },
                         options: {
                             responsive: true,
+                            maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                    labels: { color: '#9ca3af', font: { size: 12 } }
-                                },
+                                // Legenda memakai elemen HTML .chart-legend di bawah grafik
+                                legend: { display: false },
                             },
                             scales: {
                                 x: {
-                                    ticks: { color: '#9ca3af', maxTicksLimit: 8, maxRotation: 45 },
-                                    grid:  { color: 'rgba(255,255,255,0.05)' },
+                                    ticks: {
+                                        color: '#9ca3af',
+                                        maxTicksLimit: isMobile ? 4 : 8,
+                                        maxRotation: isMobile ? 0 : 45,
+                                        autoSkip: true,
+                                        font: { size: isMobile ? 10 : 12 },
+                                    },
+                                    grid:  { color: 'rgba(0,0,0,0.05)' },
                                 },
+                                // Sumbu kiri: suhu (°C) dan kelembapan (%)
                                 y: {
-                                    ticks:     { color: '#9ca3af' },
-                                    grid:      { color: 'rgba(255,255,255,0.05)' },
+                                    position: 'left',
+                                    ticks: { color: '#9ca3af', font: { size: isMobile ? 10 : 12 } },
+                                    grid:  { color: 'rgba(0,0,0,0.05)' },
                                     beginAtZero: false,
+                                    title: { display: !isMobile, text: 'Suhu (°C) / Kelembapan (%)', color: '#9ca3af' },
+                                },
+                                // Sumbu kanan: CO₂ (ppm) agar garis tidak tertekan skala ppm
+                                yCo2: {
+                                    position: 'right',
+                                    ticks: { color: '#9ca3af', font: { size: isMobile ? 10 : 12 } },
+                                    grid:  { drawOnChartArea: false },
+                                    beginAtZero: false,
+                                    title: { display: !isMobile, text: 'CO₂ (ppm)', color: '#9ca3af' },
                                 },
                             },
                         },
@@ -334,16 +351,16 @@
 
             <div class="chart-legend" aria-label="Chart legend">
                 <div class="legend-item">
-                    <div class="legend-dot" style="background:#ef4444;"></div>
-                    <span>CO Level</span>
-                </div>
-                <div class="legend-item">
                     <div class="legend-dot" style="background:#f97316;"></div>
-                    <span>Temperatur</span>
+                    <span>Suhu (°C)</span>
                 </div>
                 <div class="legend-item">
                     <div class="legend-dot" style="background:#00d4a0;"></div>
-                    <span>Co2</span>
+                    <span>Kelembapan (%)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background:#ef4444;"></div>
+                    <span>CO₂ (ppm)</span>
                 </div>
             </div>
         </div>

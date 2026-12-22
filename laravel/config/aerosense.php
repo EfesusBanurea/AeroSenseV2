@@ -16,7 +16,7 @@ return [
     | Monitoring Stats (shown on Dashboard hero)
     |--------------------------------------------------------------------------
     */
-    'total_faculties'  => 13,
+    'total_faculties'  => 12,                          // node prototipe (ID 13) tidak dihitung
     'monitoring_hours' => '24/7',
     'model_accuracy'   => 91,                          // XGBoost v4 temp/humidity R²≈0.91
     'model_name'       => 'AeroSense v2 (XGBoost v4)',
