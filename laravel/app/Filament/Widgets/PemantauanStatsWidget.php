@@ -52,10 +52,9 @@ class PemantauanStatsWidget extends StatsOverviewWidget
             $co2    = $reading ? number_format($reading->co2, 1) : '—';
             $status = $reading?->computed_status ?? 'Belum ada data';
             $color  = match ($status) {
-                'Baik'   => 'success',
-                'Sedang' => 'warning',
-                'Buruk'  => 'danger',
-                default  => 'gray',
+                'Baik'    => 'success',
+                'Waspada' => 'warning',
+                default   => 'gray',
             };
             $stats[] = Stat::make('CO₂ (ppm)', $co2)
                 ->description($status)

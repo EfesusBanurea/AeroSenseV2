@@ -37,12 +37,6 @@ class SensorReadingSeeder extends Seeder
             ['co2' => 1050, 'temp' => 27.6, 'hum' => 62.8], // SV    — vocational workshops
         ];
 
-        $statusFromCo2 = function (float $co2): string {
-            if ($co2 <= 1000) return 'Baik';
-            if ($co2 <= 2000) return 'Sedang';
-            return 'Buruk';
-        };
-
         // Seed 7 days of hourly data (every hour = 168 rows per faculty)
         $daysBack = 7;
         $rows = [];
@@ -74,7 +68,7 @@ class SensorReadingSeeder extends Seeder
                     'co2'                => $co2,
                     'temperature'        => $temp,
                     'humidity'           => $hum,
-                    'air_quality_status' => $statusFromCo2($co2),
+                    'air_quality_status' => SensorReading::classifyStatus($co2, $temp, $hum),
                     'aqi_index'          => (int) min(500, $co2 / 10),
                     'recorded_at'        => $recordedAt->toDateTimeString(),
                     'created_at'         => $recordedAt->toDateTimeString(),

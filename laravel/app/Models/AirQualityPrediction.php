@@ -58,17 +58,27 @@ class AirQualityPrediction extends Model
     // ── Accessors ──────────────────────────────────────────────
 
     /**
+     * Compute predicted air quality status using SBMKL 2-tier rules.
+     */
+    public function getComputedStatusAttribute(): string
+    {
+        return SensorReading::classifyStatus(
+            (float) $this->predicted_co2,
+            (float) $this->predicted_temperature,
+            (float) $this->predicted_humidity,
+        );
+    }
+
+    /**
      * Returns a CSS class matching the predicted status.
      * Used in Blade for status badge styling on prediction cards.
      */
     public function getStatusClassAttribute(): string
     {
-        // 3 categories aligned with XGBoost v4 zone classification
-        return match ($this->predicted_status) {
-            'Baik'         => 'baik',
-            'Sedang'       => 'sedang',
-            'Tidak Sehat'  => 'tidak-sehat',
-            default        => 'baik',
+        return match ($this->computed_status) {
+            'Baik'    => 'baik',
+            'Waspada' => 'waspada',
+            default   => 'waspada',
         };
     }
 }

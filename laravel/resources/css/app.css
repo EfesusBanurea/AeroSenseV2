@@ -315,9 +315,10 @@ img { display: block; max-width: 100%; }
     border-radius: 999px;
     letter-spacing: .02em;
 }
-.faculty-card__status.baik        { background: #dcfce7; color: #16a34a !important; }  /* green  — ≤1000 ppm */
-.faculty-card__status.sedang      { background: #fff7e6; color: #d97706 !important; }  /* orange — 1001–2000 ppm */
-.faculty-card__status.buruk       { background: #fee2e2; color: #dc2626 !important; }  /* red    — >2000 ppm */
+.faculty-card__status.baik        { background: #dcfce7; color: #16a34a !important; }  /* green  — seluruh parameter memenuhi SBMKL */
+.faculty-card__status.waspada     { background: #fff7e6; color: #d97706 !important; }  /* orange — minimal 1 parameter di luar SBMKL */
+.faculty-card__status.sedang      { background: #fff7e6; color: #d97706 !important; }  /* legacy alias */
+.faculty-card__status.buruk       { background: #fee2e2; color: #dc2626 !important; }  /* legacy alias */
 .faculty-card__status.tidak-sehat { background: #fee2e2; color: #dc2626 !important; }  /* legacy alias */
 .faculty-card__metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .75rem; }
 .metric-item { display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--text-muted); }

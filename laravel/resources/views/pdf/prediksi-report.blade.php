@@ -46,8 +46,7 @@
 
         .badge { display: inline-block; border-radius: 20px; padding: 1px 7px; font-size: 7pt; font-weight: 600; }
         .badge-baik    { background: #f0fdf4; color: #15803d; }
-        .badge-sedang  { background: #fffbeb; color: #b45309; }
-        .badge-tidak   { background: #fef2f2; color: #b91c1c; }
+        .badge-waspada { background: #fffbeb; color: #b45309; }
 
         .conf-high { color: #15803d; font-weight: bold; }
         .conf-mid  { color: #b45309; font-weight: bold; }
@@ -171,10 +170,9 @@
                 $conf = $confidence[$i] ?? 0;
                 $confClass = $conf >= 80 ? 'conf-high' : ($conf >= 65 ? 'conf-mid' : 'conf-low');
                 $statusClass = match($status[$i] ?? 'Baik') {
-                    'Baik'        => 'badge-baik',
-                    'Sedang'      => 'badge-sedang',
-                    'Tidak Sehat' => 'badge-tidak',
-                    default       => '',
+                    'Baik'    => 'badge-baik',
+                    'Waspada' => 'badge-waspada',
+                    default   => '',
                 };
             @endphp
             <tr>

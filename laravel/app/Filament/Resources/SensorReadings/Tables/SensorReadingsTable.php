@@ -55,14 +55,12 @@ class SensorReadingsTable
 
                 TextColumn::make('air_quality_status')
                     ->label('Status')
+                    ->state(fn ($record) => $record->computed_status)
                     ->badge()
                     ->color(fn ($state) => match ($state) {
-                        'Baik'               => 'success',
-                        'Sedang'             => 'warning',
-                        'Tidak Sehat'        => 'danger',
-                        'Sangat Tidak Sehat' => 'danger',
-                        'Berbahaya'          => 'danger',
-                        default              => 'gray',
+                        'Baik'    => 'success',
+                        'Waspada' => 'warning',
+                        default   => 'gray',
                     }),
             ])
             ->defaultSort('recorded_at', 'desc')

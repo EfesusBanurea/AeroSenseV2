@@ -50,18 +50,53 @@ class SensorReading extends Model
         })->orderBy('faculty_id');
     }
 
+    // ── Model Events ───────────────────────────────────────────
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $reading): void {
+            $reading->air_quality_status = self::classifyStatus(
+                (float) $reading->co2,
+                (float) $reading->temperature,
+                (float) $reading->humidity,
+            );
+        });
+    }
+
+    // ── Classification Helper (Permenkes RI No. 2 Tahun 2023) ──
+
     /**
-     * Compute air quality status live from the current CO2 reading.
-     * 3-tier classification (Baik / Sedang / Buruk):
-     *   400 – 1 000 ppm → Baik
-     * 1 001 – 2 000 ppm → Sedang
-     * 2 001 – 5 000 ppm → Buruk
+     * Rule-Based Classification mengacu pada SBMKL udara dalam ruang
+     * berdasarkan Permenkes RI No. 2 Tahun 2023:
+     *   - Estimasi CO₂ relatif : ≤ 1.000 ppm (memenuhi)
+     *   - Suhu udara           : 18 – 30 °C (memenuhi)
+     *   - Kelembapan relatif   : 40 – 60 %RH (memenuhi)
+     *
+     * Hasil klasifikasi:
+     *   - Baik    : seluruh parameter memenuhi standar
+     *   - Waspada : minimal satu parameter tidak memenuhi standar
+     */
+    public static function classifyStatus(float $co2, float $temperature, float $humidity): string
+    {
+        $t = config('aerosense.thresholds');
+
+        $co2Ok  = $co2 <= ($t['co2_max'] ?? 1000);
+        $tempOk = $temperature >= ($t['temp_min'] ?? 18) && $temperature <= ($t['temp_max'] ?? 30);
+        $humOk  = $humidity >= ($t['hum_min'] ?? 40) && $humidity <= ($t['hum_max'] ?? 60);
+
+        return ($co2Ok && $tempOk && $humOk) ? 'Baik' : 'Waspada';
+    }
+
+    /**
+     * Compute air quality status live using SBMKL 2-tier rules.
      */
     public function getComputedStatusAttribute(): string
     {
-        if ($this->co2 <= 1000) return 'Baik';
-        if ($this->co2 <= 2000) return 'Sedang';
-        return 'Buruk';
+        return self::classifyStatus(
+            (float) $this->co2,
+            (float) $this->temperature,
+            (float) $this->humidity,
+        );
     }
 
     /**
@@ -70,10 +105,9 @@ class SensorReading extends Model
     public function getStatusClassAttribute(): string
     {
         return match ($this->computed_status) {
-            'Baik'   => 'baik',
-            'Sedang' => 'sedang',
-            'Buruk'  => 'buruk',
-            default  => 'baik',
+            'Baik'    => 'baik',
+            'Waspada' => 'waspada',
+            default   => 'waspada',
         };
     }
 }

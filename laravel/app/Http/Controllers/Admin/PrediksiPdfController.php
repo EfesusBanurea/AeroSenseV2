@@ -30,7 +30,7 @@ class PrediksiPdfController extends Controller
             $co2[]        = (float) $p->predicted_co2;
             $temp[]       = (float) $p->predicted_temperature;
             $hum[]        = (float) $p->predicted_humidity;
-            $status[]     = $p->predicted_status;
+            $status[]     = $p->computed_status;
             $conf         = (float) $p->confidence_score;
             $confidence[] = $conf;
             $band         = (1 - $conf / 100) * 0.28;

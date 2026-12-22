@@ -306,12 +306,9 @@ class SensorDataController extends Controller
 
     private function calculateAirQuality(float $co2, float $temp, float $hum): string
     {
-        // CO2-based air quality indicator:
-        //   400–1,000 ppm  → Bagus
-        //  1,000–2,000 ppm → Sedang
-        //  2,000–5,000 ppm → Buruk
-        if ($co2 <= 1000) return 'Bagus';
-        if ($co2 <= 2000) return 'Sedang';
-        return 'Buruk';
+        // Rule-Based Classification — Permenkes RI No. 2 Tahun 2023 (SBMKL):
+        //   Baik    : CO₂ ≤ 1.000 ppm, suhu 18–30 °C, kelembapan 40–60 %RH
+        //   Waspada : minimal satu parameter tidak memenuhi standar
+        return SensorReading::classifyStatus($co2, $temp, $hum);
     }
 }

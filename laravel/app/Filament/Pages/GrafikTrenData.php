@@ -133,12 +133,12 @@ class GrafikTrenData extends Page implements HasTable
 
             TextColumn::make('air_quality_status')
                 ->label('Status Kualitas')
+                ->state(fn ($record) => $record->computed_status)
                 ->badge()
                 ->color(fn ($state) => match ($state) {
-                    'Baik'   => 'success',
-                    'Sedang' => 'warning',
-                    'Buruk'  => 'danger',
-                    default  => 'gray',
+                    'Baik'    => 'success',
+                    'Waspada' => 'warning',
+                    default   => 'gray',
                 }),
         ];
     }

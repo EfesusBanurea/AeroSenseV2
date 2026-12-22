@@ -25,14 +25,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Air Quality Status Thresholds (CO₂ in ppm)
+    | Air Quality Status Thresholds — Permenkes RI No. 2 Tahun 2023 (SBMKL)
     |--------------------------------------------------------------------------
+    | Baik    : seluruh parameter (CO₂, suhu, kelembapan) memenuhi standar
+    | Waspada : minimal satu parameter berada di luar batas standar
     */
     'thresholds' => [
-        // Aligned with XGBoost v4 zone classification
-        'baik'        => [0,    1000],   // CO2 <= 1000 ppm
-        'sedang'      => [1001, 2000],   // CO2 1001-2000 ppm
-        'tidak_sehat' => [2001, PHP_INT_MAX],  // CO2 > 2000 ppm
+        'co2_max'  => 1000, // ppm (≤ 1000 memenuhi)
+        'temp_min' => 18,   // °C  (18–30 memenuhi)
+        'temp_max' => 30,   // °C
+        'hum_min'  => 40,   // %RH (40–60 memenuhi)
+        'hum_max'  => 60,   // %RH
     ],
 
     /*

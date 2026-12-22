@@ -133,7 +133,7 @@ class GenerateHourlySensorReadings extends Command
             $temp = round(max(22.0, min(38.0, $temp)), 1);
             $hum  = round(max(30.0, min(95.0, $hum)),  1);
 
-            $status = $this->statusFromCo2($co2);
+            $status = SensorReading::classifyStatus($co2, $temp, $hum);
 
             $rows[] = [
                 'faculty_id'         => $faculty->id,
@@ -147,13 +147,14 @@ class GenerateHourlySensorReadings extends Command
             ];
 
             if (! $this->option('quiet-mode')) {
+                $statusColor = $status === 'Baik' ? 'green' : 'yellow';
                 $this->line(sprintf(
                     '  [%s] <fg=cyan>%-8s</> CO₂: <fg=%s>%6.1f ppm</> | %4.1f°C | %4.1f%% | <fg=%s>%s</>',
                     $at->format('d/m H:i'),
                     $faculty->code,
-                    $co2 <= 1000 ? 'green' : ($co2 <= 2000 ? 'yellow' : 'red'),
+                    $statusColor,
                     $co2, $temp, $hum,
-                    $co2 <= 1000 ? 'green' : ($co2 <= 2000 ? 'yellow' : 'red'),
+                    $statusColor,
                     $status,
                 ));
             }
@@ -161,12 +162,5 @@ class GenerateHourlySensorReadings extends Command
 
         SensorReading::insert($rows);
         return count($rows);
-    }
-
-    private function statusFromCo2(float $co2): string
-    {
-        if ($co2 <= 1000) return 'Baik';
-        if ($co2 <= 2000) return 'Sedang';
-        return 'Buruk';
     }
 }

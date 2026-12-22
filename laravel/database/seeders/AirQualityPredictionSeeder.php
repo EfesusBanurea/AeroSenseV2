@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AirQualityPrediction;
 use App\Models\Faculty;
+use App\Models\SensorReading;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -53,12 +54,6 @@ class AirQualityPredictionSeeder extends Seeder
             ['co2' => 1320, 'temp' => 26.8, 'hum' => 62.8, 'drift' => 1.0, 'status_base' => 'Sedang'],
         ];
 
-        $statusFromCo2 = function (float $co2): string {
-            if ($co2 <= 1000) return 'Baik';
-            if ($co2 <= 2000) return 'Sedang';
-            return 'Tidak Sehat';
-        };
-
         foreach ($faculties->take(12) as $index => $faculty) {
             $s = $facultySamples[$index] ?? end($facultySamples);
 
@@ -69,9 +64,9 @@ class AirQualityPredictionSeeder extends Seeder
                 $wave    = sin(($index * 7 + $day) * 0.4) * 0.04;   // ±4% sinusoidal
                 $co2     = round($s['co2'] + ($day * $s['drift']) + ($s['co2'] * $wave), 1);
                 $temp    = round($s['temp'] + ($day * 0.008) + (sin($day * 0.3 + $index) * 0.3), 1);
-                $hum     = round($s['hum']  - ($day * 0.02)  + (cos($day * 0.25 + $index) * 0.5), 1);
+                $hum     = max(30, min(95, round($s['hum'] - ($day * 0.02) + (cos($day * 0.25 + $index) * 0.5), 1)));
                 $conf    = $calcConf($co2, $day);
-                $status  = $statusFromCo2($co2);
+                $status  = SensorReading::classifyStatus($co2, $temp, $hum);
 
                 AirQualityPrediction::updateOrCreate(
                     [
@@ -82,7 +77,7 @@ class AirQualityPredictionSeeder extends Seeder
                     [
                         'predicted_co2'         => $co2,
                         'predicted_temperature' => $temp,
-                        'predicted_humidity'    => max(30, min(95, $hum)),
+                        'predicted_humidity'    => $hum,
                         'predicted_status'      => $status,
                         'confidence_score'      => $conf,
                         'model_version'         => 'XGBoost v4',

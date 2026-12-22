@@ -63,7 +63,7 @@
                     <small style="font-size:0.9rem; font-weight:400;">ppm</small>
                 </div>
                 <div style="font-size:0.72rem; color:#9ca3af; margin-top:0.25rem;">
-                    Status: <strong>{{ $first?->predicted_status ?? '—' }}</strong>
+                    Status: <strong>{{ $first?->computed_status ?? '—' }}</strong>
                 </div>
             </div>
         </x-filament::section>
@@ -151,16 +151,14 @@
                     @foreach($data['labels'] as $i => $label)
                     @php
                         $statusColor = match($data['status'][$i] ?? 'Baik') {
-                            'Baik'        => '#15803d',
-                            'Sedang'      => '#b45309',
-                            'Tidak Sehat' => '#b91c1c',
-                            default       => '#6b7280',
+                            'Baik'    => '#15803d',
+                            'Waspada' => '#b45309',
+                            default   => '#6b7280',
                         };
                         $statusBg = match($data['status'][$i] ?? 'Baik') {
-                            'Baik'        => '#f0fdf4',
-                            'Sedang'      => '#fffbeb',
-                            'Tidak Sehat' => '#fef2f2',
-                            default       => '#f9fafb',
+                            'Baik'    => '#f0fdf4',
+                            'Waspada' => '#fffbeb',
+                            default   => '#f9fafb',
                         };
                         $confVal = $data['confidence'][$i] ?? 0;
                         $confColor = $confVal >= 80 ? '#15803d' : ($confVal >= 65 ? '#b45309' : '#b91c1c');

@@ -55,7 +55,7 @@ class PrediksiPage extends Page
             $co2[]        = (float) $p->predicted_co2;
             $temp[]       = (float) $p->predicted_temperature;
             $hum[]        = (float) $p->predicted_humidity;
-            $status[]     = $p->predicted_status;
+            $status[]     = $p->computed_status;
             $conf         = (float) $p->confidence_score;
             $confidence[] = $conf;
 
